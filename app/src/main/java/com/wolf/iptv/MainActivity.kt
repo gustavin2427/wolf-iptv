@@ -645,7 +645,30 @@ class MainActivity : AppCompatActivity() {
             reciclarImagensDistantes(scroll)
         }
 
-        conteudo = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        conteudo = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            // Fundo premium: preto profundo com brilho violeta atrás das fileiras de cards.
+            background = android.graphics.drawable.LayerDrawable(
+                arrayOf(
+                    GradientDrawable(
+                        GradientDrawable.Orientation.TOP_BOTTOM,
+                        intArrayOf(
+                            Color.rgb(13, 5, 30),
+                            Color.rgb(7, 4, 18),
+                            Color.rgb(4, 3, 12)
+                        )
+                    ),
+                    GradientDrawable(
+                        GradientDrawable.Orientation.TL_BR,
+                        intArrayOf(
+                            Color.argb(48, 115, 45, 230),
+                            Color.argb(12, 80, 30, 170),
+                            Color.argb(35, 65, 25, 145)
+                        )
+                    )
+                )
+            )
+        }
         scroll.addView(conteudo, ViewGroup.LayoutParams(-1, -2))
         colunaDir.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
 
@@ -1488,7 +1511,7 @@ class MainActivity : AppCompatActivity() {
         )
         fundo.cornerRadius = dp(10).toFloat()
         if (foco) fundo.setStroke(dp(3), Color.rgb(120, 55, 255))
-        else fundo.setStroke(dp(1), Color.rgb(110, 20, 28))
+        else fundo.setStroke(dp(1), Color.argb(190, 95, 48, 180))
         return fundo
     }
 
@@ -3172,14 +3195,22 @@ class MainActivity : AppCompatActivity() {
         banner.addView(imagemLobo, FrameLayout.LayoutParams(-1, -1))
         carregarFundoBanner(imagemLobo, banner)
 
+        // Banho violeta sutil para integrar o lobo à identidade roxa do aplicativo.
+        banner.addView(
+            View(this).apply {
+                setBackgroundColor(Color.argb(42, 112, 48, 225))
+            },
+            FrameLayout.LayoutParams(-1, -1)
+        )
+
         // Escuro nas pontas (onde ficam os textos), mais leve no centro
         banner.addView(
             View(this).apply {
                 background = GradientDrawable(
                     GradientDrawable.Orientation.LEFT_RIGHT,
                     intArrayOf(
-                        Color.argb(235, 8, 4, 20), Color.argb(70, 30, 10, 70),
-                        Color.argb(70, 30, 10, 70), Color.argb(235, 8, 4, 20)
+                        Color.argb(242, 8, 4, 22), Color.argb(88, 58, 22, 120),
+                        Color.argb(88, 58, 22, 120), Color.argb(242, 8, 4, 22)
                     )
                 )
             },
