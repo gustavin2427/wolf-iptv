@@ -769,6 +769,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun mostrarNovidadesRapido() {
+        if (ultimoResumoNovidades.isNotBlank()) {
+            AlertDialog.Builder(this).setTitle("🔔 Novidades")
+                .setMessage(ultimoResumoNovidades).setPositiveButton("OK", null).show()
+            return
+        }
         Toast.makeText(
             this,
             if (novidades.isEmpty()) "Nenhuma novidade no momento."
@@ -2129,6 +2134,7 @@ class MainActivity : AppCompatActivity() {
                     marcarMenu("Início")
                     mostrarInicio()
                     esconderSplash()
+                    titulosAnteriores?.let { mostrarTitulosNovos(it); titulosAnteriores = null }
 
                     // Só o começo de cada categoria (o resto baixa quando aparecer na tela)
                     precarregarCapas((
@@ -2821,6 +2827,43 @@ class MainActivity : AppCompatActivity() {
     private var assinaturasCarregadas: Map<String, Int> = emptyMap()
     private var novidades: List<String> = emptyList()
     private var verificandoNovidades = false
+    private var titulosAnteriores: Set<String>? = null
+    private var ultimaAutoAtualizacao = 0L
+    private var ultimoResumoNovidades = ""
+
+    private fun listaTitulos(): Set<String> {
+        val s = HashSet<String>()
+        fun add(sec: String, l: List<String>) = l.forEach { s.add("$sec|$it") }
+        add("Filmes", filmes.map { it.titulo })
+        add("Séries", series.map { it.titulo })
+        add("Animes", animes.map { it.titulo })
+        add("Doramas", doramas.map { it.titulo })
+        add("Novelas", novelas.map { it.titulo })
+        add("Desenhos", desenhos.map { it.titulo } + desenhosSeries.map { it.titulo })
+        add("Power Rangers", rangers.map { it.titulo } + rangersSeries.map { it.titulo })
+        add("Heróis de Metal", metais.map { it.titulo } + metaisSeries.map { it.titulo })
+        add("Super Sentai", sentais.map { it.titulo } + sentaisSeries.map { it.titulo })
+        return s
+    }
+
+    private fun mostrarTitulosNovos(anterior: Set<String>) {
+        val novos = (listaTitulos() - anterior)
+            .groupBy({ it.substringBefore('|') }, { it.substringAfter('|') })
+        if (novos.isEmpty()) {
+            Toast.makeText(this, "Catálogo atualizado", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val texto = novos.entries.joinToString("\n\n") { (sec, l) ->
+            "$sec (${l.size})\n" + l.take(8).joinToString("\n") { "• $it" } +
+                if (l.size > 8) "\n… e mais ${l.size - 8}" else ""
+        }
+        ultimoResumoNovidades = texto
+        AlertDialog.Builder(this)
+            .setTitle("🔔 Novidades")
+            .setMessage(texto)
+            .setPositiveButton("OK", null)
+            .show()
+    }
 
     private fun textoAtualizar(): String =
         if (novidades.isEmpty()) "🔄  Atualizar catálogo" else "🔔  Atualizar catálogo (novo!)"
@@ -2841,6 +2884,7 @@ class MainActivity : AppCompatActivity() {
                 when (i) {
                     0 -> {
                         Toast.makeText(this, "Atualizando catálogo…", Toast.LENGTH_LONG).show()
+                        titulosAnteriores = listaTitulos()
                         carregarCatalogo(true)
                     }
                     1 -> {
@@ -2907,12 +2951,13 @@ class MainActivity : AppCompatActivity() {
                     novidades = lista
                     aplicarNovidades()
 
-                    if (lista.isNotEmpty() && eraVazio) {
-                        Toast.makeText(
-                            this@MainActivity,
-                            "Novidades: ${lista.joinToString(", ")}.",
-                            Toast.LENGTH_LONG
-                        ).show()
+                    if (lista.isNotEmpty()) {
+                        val agora = System.currentTimeMillis()
+                        if (agora - ultimaAutoAtualizacao > 10 * 60_000L) {
+                            ultimaAutoAtualizacao = agora
+                            titulosAnteriores = listaTitulos()
+                            carregarCatalogo(true)
+                        }
                     }
                 }
             } catch (_: Throwable) {
