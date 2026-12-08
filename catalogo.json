@@ -1,6 +1,14 @@
 {
   "filmes": [
     {
+      "titulo": "Street Fighter [CINE]",
+      "ano": 2026,
+      "categoria": "Ação",
+      "capa": "https://image.tmdb.org/t/p/w600_and_h900_bestv2/6gWmrC2GyDbUM1ET5EBg9lxBi7S.jpg",
+      "video": "http://brplayer.xyz:80/movie/847907845/193128356/5012604.mp4",
+      "genero": "Ação"
+    },
+    {
       "titulo": "The Cycle [L]",
       "ano": 2026,
       "categoria": "Legendados",
