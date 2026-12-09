@@ -117,7 +117,7 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var raiz: FrameLayout
     private lateinit var conteudo: LinearLayout
-    private lateinit var campoPesquisaTopo: TextView
+    private lateinit var campoPesquisaTopo: View
 
     private val ICONES = linkedMapOf(
         "Início" to "🏠",
@@ -144,6 +144,33 @@ class MainActivity : AppCompatActivity() {
         "Buscar" to "🔍"
     )
     private val itensMenu = LinkedHashMap<String, TextView>()
+
+    // ── Visual "TV neon" ──
+    private val NEON_AZUL = Color.rgb(0, 170, 255)
+    private val NEON_ROXO = Color.rgb(170, 70, 255)
+
+    private class TileInicio(val chave: String, val icone: String, val rotulo: String, val cor: Int)
+
+    // Os 6 primeiros são os da arte; os demais continuam acessíveis rolando para o lado
+    private val TILES_INICIO = listOf(
+        TileInicio("Séries", "🎬", "Séries", NEON_AZUL),
+        TileInicio("Filmes", "🍿", "Filmes", NEON_AZUL),
+        TileInicio("Novelas", "🎭", "Novelas", NEON_ROXO),
+        TileInicio("Anime", "🍥", "Animes", NEON_AZUL),
+        TileInicio("Power Rangers", "🦸", "Power Rangers", NEON_ROXO),
+        TileInicio("Canais ao vivo", "📺", "Canais ao Vivo", NEON_ROXO),
+        TileInicio("Doramas", "🌸", "Doramas", NEON_AZUL),
+        TileInicio("Desenhos", "🧸", "Desenhos", NEON_ROXO),
+        TileInicio("Heróis de Metal", "🤖", "Heróis de Metal", NEON_AZUL),
+        TileInicio("Super Sentai", "⚡", "Super Sentai", NEON_ROXO),
+        TileInicio("Coletâneas", "📚", "Coletâneas", NEON_AZUL)
+    )
+
+    private val itensNav = LinkedHashMap<String, Pair<TextView, View>>()
+    private val colunasNav = mutableListOf<View>()
+    private var iconeWifi: IconeTopo? = null
+    private var veuFundo: View? = null
+    private var iconeConfigTopo: IconeTopo? = null
     private var menuAtual = "Início"
     private var compacto = false
     private var ehTv = false
@@ -435,202 +462,80 @@ class MainActivity : AppCompatActivity() {
         raiz.layoutDirection = View.LAYOUT_DIRECTION_LTR
         raiz.background = GradientDrawable(
             GradientDrawable.Orientation.TL_BR,
-            intArrayOf(Color.rgb(5, 3, 12), Color.rgb(12, 6, 28), Color.rgb(4, 2, 10))
+            intArrayOf(Color.rgb(3, 8, 40), Color.rgb(34, 12, 96), Color.rgb(6, 4, 30))
         )
 
+        // Fundo de arte (fundo.png em res/drawable-nodpi ou assets) + véu que escurece fora do Início
+        val imagemFundo = ImageView(this).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
+        raiz.addView(imagemFundo, FrameLayout.LayoutParams(-1, -1))
+        carregarFundoApp(imagemFundo)
+        val veu = View(this).apply {
+            setBackgroundColor(Color.argb(215, 4, 4, 22))
+            alpha = 0f
+        }
+        veuFundo = veu
+        raiz.addView(veu, FrameLayout.LayoutParams(-1, -1))
+
         val layoutPrincipal = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            setPadding(dp(10), dp(8), dp(12), dp(6))
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(10), dp(20), dp(6))
         }
         raiz.addView(layoutPrincipal, FrameLayout.LayoutParams(-1, -1))
 
-        // ===== Coluna esquerda: logo + menu + cartão "Conectado" =====
-        val larguraItem = if (compacto) dp(44) else dp(176)
-        val colunaMenu = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-
-        val logoTopo = criarLogoCabecalho()
-        val marca = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(4), 0, dp(4), dp(10))
-        }
-        if (logoTopo != null) {
-            val t = if (compacto) dp(36) else dp(56)
-            marca.addView(
-                ImageView(this).apply {
-                    setImageBitmap(logoTopo)
-                    scaleType = ImageView.ScaleType.FIT_CENTER
-                },
-                LinearLayout.LayoutParams(t, t).apply { rightMargin = dp(8) }
-            )
-        }
-        if (!compacto) marca.addView(textoMarcaEmpilhada())
-        colunaMenu.addView(marca, LinearLayout.LayoutParams(-2, -2))
-
-        val painelMenu = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(dp(6), dp(8), dp(6), dp(8))
-        }
-
-        ICONES.keys.forEach { nome ->
-            val ativo0 = nome == menuAtual
-            val item = TextView(this).apply {
-                text = textoMenu(nome)
-                setTextColor(Color.WHITE)
-                textSize = if (compacto) 16f else 14f
-                setTypeface(null, if (ativo0) Typeface.BOLD else Typeface.NORMAL)
-                gravity = if (compacto) Gravity.CENTER else Gravity.CENTER_VERTICAL
-                setPadding(if (compacto) 0 else dp(14), 0, if (compacto) 0 else dp(12), 0)
-                isFocusable = true
-                isClickable = true
-                background = criarFundoMenuLateral(ativo0, false)
-                if (!compacto) {
-                    compoundDrawablePadding = dp(6)
-                    setCompoundDrawablesRelativeWithIntrinsicBounds(
-                        null, null, SetaDrawable(Color.argb(200, 235, 235, 240)), null
-                    )
-                }
-            }
-            item.setOnFocusChangeListener { _, foco ->
-                item.background = criarFundoMenuLateral(nome == menuAtual, foco)
-            }
-            item.setOnClickListener { abrirSecao(nome) }
-
-            painelMenu.addView(
-                item,
-                LinearLayout.LayoutParams(larguraItem, dp(40)).apply { bottomMargin = dp(3) }
-            )
-            itensMenu[nome] = item
-        }
-
-        val rolagemMenu = ScrollView(this).apply {
-            isVerticalScrollBarEnabled = false
-            addView(painelMenu)
-            background = GradientDrawable().apply {
-                setColor(Color.argb(205, 10, 6, 22))
-                cornerRadius = dp(16).toFloat()
-                setStroke(dp(2), Color.rgb(110, 60, 220))
-            }
-            clipToOutline = true
-        }
-        colunaMenu.addView(rolagemMenu, LinearLayout.LayoutParams(-2, 0, 1f))
-
-        if (!compacto) {
-            val cartaoConexao = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(10), dp(8), dp(10), dp(8))
-                background = GradientDrawable().apply {
-                    setColor(Color.argb(210, 8, 5, 18))
-                    cornerRadius = dp(14).toFloat()
-                    setStroke(dp(2), Color.rgb(120, 70, 255))
-                }
-            }
-            cartaoConexao.addView(
-                TextView(this).apply {
-                    text = "✔"
-                    setTextColor(Color.WHITE)
-                    textSize = 14f
-                    setTypeface(null, Typeface.BOLD)
-                    gravity = Gravity.CENTER
-                    background = GradientDrawable().apply {
-                        shape = GradientDrawable.OVAL
-                        setColor(Color.rgb(40, 190, 90))
-                    }
-                },
-                LinearLayout.LayoutParams(dp(28), dp(28)).apply { rightMargin = dp(10) }
-            )
-            val tx = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-            tx.addView(TextView(this).apply {
-                text = "Conectado"
-                setTextColor(Color.WHITE)
-                textSize = 14f
-            })
-            val expira = TextView(this).apply {
-                text = "Acesso ativo"
-                setTextColor(Color.rgb(200, 200, 215))
-                textSize = 10f
-            }
-            textoExpira = expira
-            tx.addView(expira)
-            cartaoConexao.addView(tx)
-            colunaMenu.addView(
-                cartaoConexao,
-                LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) }
-            )
-            atualizarCartaoConexao()
-        }
-
-        layoutPrincipal.addView(colunaMenu, LinearLayout.LayoutParams(-2, -1))
-
-        // ===== Coluna direita: barra superior + conteúdo + rodapé =====
-        val colunaDir = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(14), 0, 0, 0)
-        }
-
+        // ===== Barra superior: logo à esquerda; busca, ajustes, wifi e hora à direita =====
         val barraTopo = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(4), 0, 0, dp(6))
+            setPadding(dp(4), 0, dp(4), dp(8))
         }
-        textoInternet = TextView(this).apply {
-            textSize = if (compacto) 12f else 14f
-            setTypeface(null, Typeface.BOLD)
-            text = "📶  Internet"
-            setTextColor(Color.rgb(60, 220, 110))
-            maxLines = 1
-        }
-        barraTopo.addView(textoInternet)
         barraTopo.addView(
-            View(this).apply { setBackgroundColor(Color.argb(90, 255, 255, 255)) },
-            LinearLayout.LayoutParams(dp(1), dp(26)).apply {
-                leftMargin = dp(if (compacto) 8 else 16); rightMargin = dp(if (compacto) 8 else 16)
-            }
+            TextView(this).apply {
+                text = "▶\uFE0E"
+                textSize = if (compacto) 26f else 34f
+                includeFontPadding = false
+                paint.shader = android.graphics.LinearGradient(
+                    0f, 0f, paint.measureText(text.toString()), 0f,
+                    intArrayOf(Color.rgb(0, 190, 255), Color.rgb(150, 70, 255), Color.rgb(255, 70, 190)),
+                    null, android.graphics.Shader.TileMode.CLAMP
+                )
+            },
+            LinearLayout.LayoutParams(-2, -2).apply { rightMargin = dp(8) }
         )
-        barraTopo.addView(criarRelogio())
+        barraTopo.addView(TextView(this).apply {
+            text = "IPTV"
+            setTextColor(Color.WHITE)
+            textSize = if (compacto) 22f else 30f
+            setTypeface(null, Typeface.BOLD)
+            includeFontPadding = false
+            setShadowLayer(10f, 0f, 0f, Color.rgb(120, 80, 255))
+        })
         barraTopo.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
 
-        campoPesquisaTopo = botaoIcone("🔍") { abrirPesquisa() }.apply { textSize = 18f }
+        val lado = dp(if (compacto) 38 else 46)
+        campoPesquisaTopo = botaoIconeDesenho(IconeTopo(0)) { abrirPesquisa() }
         barraTopo.addView(
             campoPesquisaTopo,
-            LinearLayout.LayoutParams(dp(40), dp(40)).apply { rightMargin = dp(8) }
+            LinearLayout.LayoutParams(lado, lado).apply { rightMargin = dp(8) }
         )
-        if (!compacto) {
-            barraTopo.addView(
-                botaoIcone("🔔") { mostrarNovidadesRapido() }.apply { textSize = 18f },
-                LinearLayout.LayoutParams(dp(40), dp(40)).apply { rightMargin = dp(8) }
-            )
-            barraTopo.addView(
-                botaoIcone("👤") { mostrarAssinatura() }.apply { textSize = 18f },
-                LinearLayout.LayoutParams(dp(40), dp(40)).apply { rightMargin = dp(8) }
-            )
-            val premium = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                gravity = Gravity.CENTER_HORIZONTAL
-                isFocusable = true
-                isClickable = true
-                setPadding(dp(8), dp(2), dp(8), dp(2))
-                setOnClickListener { mostrarAssinatura() }
-                setOnFocusChangeListener { v, f ->
-                    v.background = if (f) GradientDrawable().apply {
-                        cornerRadius = dp(10).toFloat()
-                        setStroke(dp(2), Color.WHITE)
-                    } else null
-                }
-            }
-            premium.addView(TextView(this).apply { text = "👑"; textSize = 18f; gravity = Gravity.CENTER })
-            premium.addView(TextView(this).apply {
-                text = "PREMIUM"
-                setTextColor(Color.rgb(170, 90, 255))
-                textSize = 10f
-                setTypeface(null, Typeface.BOLD)
-            })
-            barraTopo.addView(premium, LinearLayout.LayoutParams(-2, -2))
-        }
-        colunaDir.addView(barraTopo, LinearLayout.LayoutParams(-1, -2))
+        val iconeConfig = IconeTopo(1)
+        iconeConfigTopo = iconeConfig
+        barraTopo.addView(
+            botaoIconeDesenho(iconeConfig) { abrirConfiguracoes() },
+            LinearLayout.LayoutParams(lado, lado).apply { rightMargin = dp(8) }
+        )
+        val iconeSinal = IconeTopo(2)
+        iconeWifi = iconeSinal
+        barraTopo.addView(
+            ImageView(this).apply {
+                setImageDrawable(iconeSinal)
+                scaleType = ImageView.ScaleType.CENTER
+            },
+            LinearLayout.LayoutParams(lado, lado).apply { rightMargin = dp(10) }
+        )
+        barraTopo.addView(criarRelogio())
+        layoutPrincipal.addView(barraTopo, LinearLayout.LayoutParams(-1, -2))
 
+        // ===== Conteúdo =====
         val scroll = ScrollView(this).apply {
             isFocusable = false
             isFocusableInTouchMode = false
@@ -644,43 +549,24 @@ class MainActivity : AppCompatActivity() {
             if (faltando < dp(1200)) carregarMaisLinhas()
             reciclarImagensDistantes(scroll)
         }
-
-        conteudo = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            // Fundo premium: preto profundo com brilho violeta atrás das fileiras de cards.
-            background = android.graphics.drawable.LayerDrawable(
-                arrayOf(
-                    GradientDrawable(
-                        GradientDrawable.Orientation.TOP_BOTTOM,
-                        intArrayOf(
-                            Color.rgb(13, 5, 30),
-                            Color.rgb(7, 4, 18),
-                            Color.rgb(4, 3, 12)
-                        )
-                    ),
-                    GradientDrawable(
-                        GradientDrawable.Orientation.TL_BR,
-                        intArrayOf(
-                            Color.argb(48, 115, 45, 230),
-                            Color.argb(12, 80, 30, 170),
-                            Color.argb(35, 65, 25, 145)
-                        )
-                    )
-                )
-            )
-        }
+        conteudo = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         scroll.addView(conteudo, ViewGroup.LayoutParams(-1, -2))
-        colunaDir.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        layoutPrincipal.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
 
-        if (!compacto) {
-            colunaDir.addView(
-                View(this).apply { setBackgroundColor(Color.argb(110, 140, 80, 255)) },
-                LinearLayout.LayoutParams(-1, dp(1)).apply { topMargin = dp(4) }
-            )
-            colunaDir.addView(criarRodapeRecursos(), LinearLayout.LayoutParams(-1, -2))
-        }
+        // ===== Linha neon + navegação inferior (Início | Favoritos | Histórico) =====
+        layoutPrincipal.addView(
+            View(this).apply {
+                background = GradientDrawable(
+                    GradientDrawable.Orientation.LEFT_RIGHT,
+                    intArrayOf(Color.TRANSPARENT, NEON_AZUL, NEON_ROXO, Color.TRANSPARENT)
+                )
+            },
+            LinearLayout.LayoutParams(-1, dp(2)).apply { topMargin = dp(4) }
+        )
+        layoutPrincipal.addView(criarNavegacaoInferior(), LinearLayout.LayoutParams(-1, -2))
 
-        layoutPrincipal.addView(colunaDir, LinearLayout.LayoutParams(0, -1, 1f))
+        textoExpira = TextView(this)
+        atualizarCartaoConexao()
 
         setContentView(raiz)
         criarSplash()
@@ -783,29 +669,25 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun atualizarInternet() {
-        var texto = "Internet: Ótima"
-        var cor = Color.rgb(60, 220, 110)
+        var cor = Color.WHITE
         try {
             val cm = getSystemService(CONNECTIVITY_SERVICE) as android.net.ConnectivityManager
             val caps = cm.getNetworkCapabilities(cm.activeNetwork)
             if (caps == null ||
                 !caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET)
             ) {
-                texto = "Sem internet"
                 cor = Color.rgb(255, 105, 105)
             } else {
                 val kbps = caps.linkDownstreamBandwidthKbps
                 when {
                     kbps >= 20000 -> {}
-                    kbps >= 5000 -> { texto = "Internet: Boa"; cor = Color.rgb(160, 220, 80) }
-                    else -> { texto = "Internet: Fraca"; cor = Color.rgb(255, 180, 60) }
+                    kbps >= 5000 -> { cor = Color.rgb(160, 220, 80) }
+                    else -> { cor = Color.rgb(255, 180, 60) }
                 }
             }
         } catch (_: Throwable) {
-            texto = "Internet: Conectada"
         }
-        textoInternet.text = "📶  $texto"
-        textoInternet.setTextColor(cor)
+        iconeWifi?.pintar(cor)
     }
 
     // Cards de gênero da tela inicial (capa do 1º título + nome da categoria)
@@ -944,6 +826,345 @@ class MainActivity : AppCompatActivity() {
         override fun getOpacity(): Int = android.graphics.PixelFormat.TRANSLUCENT
     }
 
+    // Ícones de linha (lupa, engrenagem, wifi) desenhados à mão, como na arte
+    private inner class IconeTopo(private val tipo: Int) : android.graphics.drawable.Drawable() {
+        private val tinta = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            style = android.graphics.Paint.Style.STROKE
+            strokeWidth = dp(2).toFloat()
+            strokeCap = android.graphics.Paint.Cap.ROUND
+            color = Color.WHITE
+        }
+        private val cheio = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            style = android.graphics.Paint.Style.FILL
+        }
+        private var ponto = false
+
+        fun pintar(cor: Int) { tinta.color = cor; invalidateSelf() }
+        fun marcarPonto(v: Boolean) { ponto = v; invalidateSelf() }
+
+        override fun getIntrinsicWidth(): Int = dp(26)
+        override fun getIntrinsicHeight(): Int = dp(26)
+
+        override fun draw(canvas: android.graphics.Canvas) {
+            val cx = bounds.exactCenterX()
+            val cy = bounds.exactCenterY()
+            val r = minOf(bounds.width(), bounds.height()) / 2f - dp(2)
+            when (tipo) {
+                0 -> {
+                    val rr = r * 0.62f
+                    val ox = cx - r * 0.15f
+                    val oy = cy - r * 0.15f
+                    canvas.drawCircle(ox, oy, rr, tinta)
+                    canvas.drawLine(ox + rr * 0.72f, oy + rr * 0.72f, cx + r * 0.9f, cy + r * 0.9f, tinta)
+                }
+                1 -> {
+                    canvas.drawCircle(cx, cy, r * 0.5f, tinta)
+                    canvas.drawCircle(cx, cy, r * 0.2f, tinta)
+                    for (i in 0 until 8) {
+                        val a = Math.toRadians(i * 45.0)
+                        val c = Math.cos(a).toFloat()
+                        val sn = Math.sin(a).toFloat()
+                        canvas.drawLine(
+                            cx + c * r * 0.64f, cy + sn * r * 0.64f,
+                            cx + c * r * 0.95f, cy + sn * r * 0.95f, tinta
+                        )
+                    }
+                }
+                else -> {
+                    val base = cy + r * 0.55f
+                    for (k in 1..3) {
+                        val rad = r * 0.32f * k
+                        canvas.drawArc(
+                            android.graphics.RectF(cx - rad, base - rad, cx + rad, base + rad),
+                            225f, 90f, false, tinta
+                        )
+                    }
+                    cheio.color = tinta.color
+                    canvas.drawCircle(cx, base, tinta.strokeWidth * 0.75f, cheio)
+                }
+            }
+            if (ponto) {
+                cheio.color = Color.rgb(255, 70, 90)
+                canvas.drawCircle(cx + r * 0.85f, cy - r * 0.85f, dp(4).toFloat(), cheio)
+            }
+        }
+
+        override fun setAlpha(alpha: Int) { tinta.alpha = alpha }
+        override fun setColorFilter(cf: android.graphics.ColorFilter?) { tinta.colorFilter = cf }
+        @Suppress("OVERRIDE_DEPRECATION")
+        override fun getOpacity(): Int = android.graphics.PixelFormat.TRANSLUCENT
+    }
+
+    private fun botaoIconeDesenho(icone: android.graphics.drawable.Drawable, acao: () -> Unit): ImageView {
+        val b = ImageView(this).apply {
+            setImageDrawable(icone)
+            scaleType = ImageView.ScaleType.CENTER
+            isFocusable = true
+            isClickable = true
+        }
+        fun estilo(foco: Boolean) {
+            b.background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(if (foco) Color.argb(60, 150, 90, 255) else Color.TRANSPARENT)
+                if (foco) setStroke(dp(2), Color.WHITE)
+            }
+        }
+        estilo(false)
+        b.setOnFocusChangeListener { _, f -> estilo(f) }
+        b.setOnClickListener { acao() }
+        return b
+    }
+
+    // ----- Tiles da tela inicial (Séries, Filmes, Novelas...) -----
+
+    private fun criarFundoTile(cor: Int, foco: Boolean): GradientDrawable =
+        GradientDrawable(
+            GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(Color.argb(235, 26, 40, 120), Color.argb(235, 10, 12, 48))
+        ).apply {
+            cornerRadius = dp(16).toFloat()
+            setStroke(dp(if (foco) 4 else 2), if (foco) Color.WHITE else cor)
+        }
+
+    private fun criarTile(t: TileInicio): TextView {
+        val texto = android.text.SpannableString(t.icone + "\n" + t.rotulo)
+        texto.setSpan(
+            android.text.style.RelativeSizeSpan(2.4f), 0, t.icone.length,
+            android.text.Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
+        )
+        val tile = TextView(this).apply {
+            text = texto
+            setTextColor(Color.WHITE)
+            textSize = if (compacto) 12f else if (ehTv) 19f else 15f
+            setTypeface(null, Typeface.BOLD)
+            gravity = Gravity.CENTER
+            maxLines = 3
+            ellipsize = TextUtils.TruncateAt.END
+            setPadding(dp(6), dp(6), dp(6), dp(6))
+            tag = t.cor
+            isFocusable = true
+            isClickable = true
+            background = criarFundoTile(t.cor, false)
+        }
+        tile.setOnFocusChangeListener { v, foco ->
+            v.background = criarFundoTile(t.cor, foco)
+            v.animate().scaleX(if (foco) 1.07f else 1f).scaleY(if (foco) 1.07f else 1f)
+                .setDuration(120).start()
+        }
+        tile.setOnClickListener { abrirSecao(t.chave) }
+        return tile
+    }
+
+    private fun alturaTile(): Int {
+        val h = resources.displayMetrics.heightPixels
+        val w = resources.displayMetrics.widthPixels
+        return if (w > h) (h * 0.20f).toInt().coerceAtLeast(dp(84)) else dp(92)
+    }
+
+    private fun montarTilesInicio(): View {
+        val larguraTela = resources.displayMetrics.widthPixels
+        val altura = alturaTile()
+        val largura = ((larguraTela - dp(48)) / (if (compacto) 3.3f else 6.35f)).toInt()
+        val linha = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        itensMenu.clear()
+        TILES_INICIO.forEach { t ->
+            val tile = criarTile(t)
+            linha.addView(tile, LinearLayout.LayoutParams(largura, altura).apply { rightMargin = dp(10) })
+            itensMenu[t.chave] = tile
+        }
+        return android.widget.HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+            overScrollMode = View.OVER_SCROLL_NEVER
+            clipToPadding = false
+            setPadding(dp(4), dp(8), dp(4), dp(8))
+            addView(linha)
+        }
+    }
+
+    // ----- Vitrine (painéis grandes abaixo dos tiles) -----
+
+    private fun bordaNeon(cor: Int, foco: Boolean): GradientDrawable =
+        GradientDrawable().apply {
+            setColor(Color.TRANSPARENT)
+            cornerRadius = dp(14).toFloat()
+            setStroke(dp(if (foco) 4 else 2), if (foco) Color.WHITE else cor)
+        }
+
+    private fun cartaoVitrine(
+        capa: String,
+        emoji: String,
+        cor: Int,
+        fundo: IntArray = intArrayOf(Color.rgb(20, 24, 84), Color.rgb(8, 8, 36)),
+        aoClicar: () -> Unit
+    ): FrameLayout {
+        val card = FrameLayout(this).apply {
+            isFocusable = true
+            isClickable = true
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, fundo).apply {
+                cornerRadius = dp(14).toFloat()
+            }
+            clipToOutline = true
+        }
+        val imagem = ImageView(this).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
+        if (capa.isNotBlank()) carregarImagem(capa, imagem)
+        card.addView(imagem, FrameLayout.LayoutParams(-1, -1))
+        if (capa.isBlank() && emoji.isNotBlank()) {
+            card.addView(
+                TextView(this).apply {
+                    text = emoji
+                    textSize = if (compacto) 40f else if (ehTv) 72f else 56f
+                    gravity = Gravity.CENTER
+                    setShadowLayer(16f, 0f, 0f, cor)
+                },
+                FrameLayout.LayoutParams(-1, -1)
+            )
+        }
+        card.addView(
+            View(this).apply {
+                background = GradientDrawable(
+                    GradientDrawable.Orientation.TOP_BOTTOM,
+                    intArrayOf(Color.argb(20, 10, 0, 40), Color.argb(150, 10, 0, 40))
+                )
+            },
+            FrameLayout.LayoutParams(-1, -1)
+        )
+        val borda = View(this).apply { background = bordaNeon(cor, false) }
+        card.addView(borda, FrameLayout.LayoutParams(-1, -1))
+        card.setOnFocusChangeListener { v, foco ->
+            borda.background = bordaNeon(cor, foco)
+            v.animate().scaleX(if (foco) 1.03f else 1f).scaleY(if (foco) 1.03f else 1f)
+                .setDuration(120).start()
+        }
+        card.setOnClickListener { aoClicar() }
+        return card
+    }
+
+    private fun montarVitrineInicio() {
+        val h = resources.displayMetrics.heightPixels
+        val w = resources.displayMetrics.widthPixels
+        val altura = if (w > h) (h * 0.46f).toInt().coerceAtLeast(dp(150)) else dp(300)
+
+        val capaFilmes = filmes.firstOrNull { it.capa.isNotBlank() }?.capa ?: ""
+        val capaSeries = (series.firstOrNull { it.capa.isNotBlank() }?.capa ?: "").ifBlank { capaFilmes }
+        val capaAnimes = (animes.firstOrNull { it.capa.isNotBlank() }?.capa ?: "").ifBlank { capaFilmes }
+        val capaRangers = (
+            rangersSeries.firstOrNull { it.capa.isNotBlank() }?.capa
+                ?: rangers.firstOrNull { it.capa.isNotBlank() }?.capa ?: ""
+            ).ifBlank { capaFilmes }
+
+        fun coluna(vararg cards: View): LinearLayout = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            cards.forEachIndexed { i, c ->
+                addView(c, LinearLayout.LayoutParams(-1, 0, 1f).apply { if (i > 0) topMargin = dp(10) })
+            }
+        }
+
+        val esquerda = coluna(
+            cartaoVitrine(capaSeries, "🎬", NEON_AZUL) { abrirSecao("Séries") },
+            cartaoVitrine(capaAnimes, "🍥", NEON_ROXO) { abrirSecao("Anime") }
+        )
+        val direita = coluna(
+            cartaoVitrine(
+                "", "⚽", Color.rgb(40, 200, 90),
+                intArrayOf(Color.rgb(8, 70, 40), Color.rgb(4, 24, 18))
+            ) { abrirSecao("Canais ao vivo") },
+            cartaoVitrine(capaRangers, "🦸", NEON_AZUL) { abrirSecao("Power Rangers") }
+        )
+
+        val centro = cartaoVitrine(
+            capaFilmes, "", NEON_ROXO,
+            intArrayOf(Color.rgb(36, 20, 120), Color.rgb(12, 8, 52))
+        ) { abrirSecao("Filmes") }
+        (centro.getChildAt(0) as? ImageView)?.alpha = 0.30f
+        val figuras = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+        }
+        listOf("🎞️", "🍿").forEach { e ->
+            figuras.addView(
+                TextView(this).apply {
+                    text = e
+                    textSize = if (compacto) 44f else if (ehTv) 96f else 72f
+                    gravity = Gravity.CENTER
+                    setShadowLayer(20f, 0f, 0f, Color.rgb(140, 80, 255))
+                },
+                LinearLayout.LayoutParams(-2, -2).apply { leftMargin = dp(6); rightMargin = dp(6) }
+            )
+        }
+        centro.addView(figuras, 1, FrameLayout.LayoutParams(-1, -1))
+
+        val vitrine = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        vitrine.addView(esquerda, LinearLayout.LayoutParams(0, -1, 3.1f).apply { rightMargin = dp(10) })
+        vitrine.addView(centro, LinearLayout.LayoutParams(0, -1, 5.0f).apply { rightMargin = dp(10) })
+        vitrine.addView(direita, LinearLayout.LayoutParams(0, -1, 3.6f))
+        conteudo.addView(vitrine, LinearLayout.LayoutParams(-1, altura).apply { topMargin = dp(6) })
+    }
+
+    // ----- Navegação inferior -----
+
+    private fun criarNavegacaoInferior(): View {
+        val linha = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            setPadding(0, dp(6), 0, dp(4))
+        }
+        val itens = listOf(
+            Triple("Início", "🏠", "Início"),
+            Triple("Favoritos", "★", "Favoritos"),
+            Triple("Continue assistindo", "🕒", "Histórico")
+        )
+        itensNav.clear()
+        colunasNav.clear()
+        itens.forEachIndexed { i, (chave, icone, rotulo) ->
+            if (i > 0) {
+                val folga = dp(if (compacto) 12 else 36)
+                linha.addView(
+                    View(this).apply { setBackgroundColor(Color.argb(110, 255, 255, 255)) },
+                    LinearLayout.LayoutParams(dp(1), dp(24)).apply { leftMargin = folga; rightMargin = folga }
+                )
+            }
+            val coluna = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_HORIZONTAL
+                isFocusable = true
+                isClickable = true
+                setPadding(dp(14), dp(4), dp(14), dp(2))
+            }
+            val texto = TextView(this).apply {
+                text = "$icone  $rotulo"
+                textSize = if (compacto) 13f else 17f
+                setTextColor(Color.rgb(160, 165, 190))
+            }
+            val sublinhado = View(this).apply {
+                setBackgroundColor(NEON_AZUL)
+                visibility = View.INVISIBLE
+            }
+            coluna.addView(texto)
+            coluna.addView(sublinhado, LinearLayout.LayoutParams(-1, dp(3)).apply { topMargin = dp(4) })
+            coluna.setOnFocusChangeListener { v, foco ->
+                v.background = if (foco) GradientDrawable().apply {
+                    cornerRadius = dp(12).toFloat()
+                    setStroke(dp(2), Color.WHITE)
+                } else null
+            }
+            coluna.setOnClickListener { abrirSecao(chave) }
+            linha.addView(coluna)
+            itensNav[chave] = Pair(texto, sublinhado)
+            colunasNav.add(coluna)
+        }
+        marcarNav(menuAtual)
+        return linha
+    }
+
+    private fun marcarNav(nome: String) {
+        itensNav.forEach { (k, par) ->
+            val ativo = k == nome
+            par.first.setTextColor(if (ativo) Color.WHITE else Color.rgb(160, 165, 190))
+            par.first.setTypeface(null, if (ativo) Typeface.BOLD else Typeface.NORMAL)
+            par.second.visibility = if (ativo) View.VISIBLE else View.INVISIBLE
+        }
+    }
+
     private fun botaoIcone(icone: String, acao: () -> Unit): TextView {
         val b = TextView(this).apply {
             text = icone
@@ -984,14 +1205,11 @@ class MainActivity : AppCompatActivity() {
 
     private fun marcarMenu(nome: String) {
         menuAtual = nome
-        itensMenu.forEach { (n, v) ->
-            val ativo = n == nome
-            v.background = criarFundoMenuLateral(ativo, v.hasFocus())
-            v.setTypeface(null, if (ativo) Typeface.BOLD else Typeface.NORMAL)
-        }
+        marcarNav(nome)
     }
 
     private fun abrirSecao(nome: String) {
+        marcarNav(nome)
         if (nome != "Buscar" && nome != "Configurações" && nome != "Sobre" &&
             nome != "Favoritos" && nome != "Continue assistindo") marcarMenu(nome)
         when (nome) {
@@ -1465,47 +1683,23 @@ class MainActivity : AppCompatActivity() {
     }
 
     private lateinit var relogioHora: TextView
-    private lateinit var relogioData: TextView
-    private lateinit var textoInternet: TextView
     private var textoExpira: TextView? = null
 
     private fun criarRelogio(): View {
-        val caixa = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
         relogioHora = TextView(this).apply {
             setTextColor(Color.WHITE)
-            textSize = if (compacto) 13f else 16f
+            textSize = if (compacto) 16f else 24f
             setTypeface(null, Typeface.BOLD)
         }
-        relogioData = TextView(this).apply {
-            setTextColor(Color.WHITE)
-            textSize = 16f
-            setTypeface(null, Typeface.BOLD)
-        }
-        caixa.addView(relogioHora)
-        if (!compacto) {
-            caixa.addView(
-                View(this).apply { setBackgroundColor(Color.argb(90, 255, 255, 255)) },
-                LinearLayout.LayoutParams(dp(1), dp(26)).apply { leftMargin = dp(16); rightMargin = dp(16) }
-            )
-            caixa.addView(relogioData)
-        }
-
         activityScope.launch {
-            val local = Locale("pt", "BR")
-            val formatoHora = SimpleDateFormat("HH:mm", local)
-            val formatoData = SimpleDateFormat("dd/MM/yyyy", local)
+            val formatoHora = SimpleDateFormat("HH:mm", Locale("pt", "BR"))
             while (true) {
-                val agora = Date()
-                relogioHora.text = "🕒  " + formatoHora.format(agora)
-                relogioData.text = "📅  " + formatoData.format(agora)
+                relogioHora.text = formatoHora.format(Date())
                 atualizarInternet()
-                delay(30_000)
+                delay(15_000)
             }
         }
-        return caixa
+        return relogioHora
     }
 
     private fun criarFundoCard(foco: Boolean): GradientDrawable {
@@ -2808,11 +3002,12 @@ class MainActivity : AppCompatActivity() {
 
     private fun mostrarAssinatura() {
         val codigo = prefsWolf.getString("codigo", "") ?: ""
+        atualizarCartaoConexao()
         AlertDialog.Builder(this)
             .setTitle("Minha conta")
             .setMessage(
                 if (codigo.isBlank()) "Nenhum código cadastrado."
-                else "Código de acesso: $codigo"
+                else "Código de acesso: $codigo\n${textoExpira?.text ?: ""}"
             )
             .setPositiveButton("Verificar agora") { _, _ ->
                 Toast.makeText(this, "Verificando assinatura…", Toast.LENGTH_SHORT).show()
@@ -2869,14 +3064,16 @@ class MainActivity : AppCompatActivity() {
         if (novidades.isEmpty()) "🔄  Atualizar catálogo" else "🔔  Atualizar catálogo (novo!)"
 
     private fun aplicarNovidades() {
-        itensMenu["Configurações"]?.text = textoMenu("Configurações")
+        iconeConfigTopo?.marcarPonto(novidades.isNotEmpty())
     }
 
     private fun abrirConfiguracoes() {
         val opcoes = arrayOf(
             textoAtualizar(),
             "🔑  Trocar código de acesso",
-            "🧹  Limpar cache de imagens"
+            "🧹  Limpar cache de imagens",
+            "🔔  Novidades",
+            "👤  Minha conta"
         )
         AlertDialog.Builder(this)
             .setTitle("Configurações")
@@ -2896,6 +3093,8 @@ class MainActivity : AppCompatActivity() {
                         pastaCacheImagens.listFiles()?.forEach { it.delete() }
                         Toast.makeText(this, "Cache de imagens limpo", Toast.LENGTH_SHORT).show()
                     }
+                    3 -> mostrarNovidadesRapido()
+                    4 -> mostrarAssinatura()
                 }
             }
             .setNegativeButton("Fechar", null)
@@ -3004,6 +3203,7 @@ class MainActivity : AppCompatActivity() {
     private var telaInicial = false
 
     private fun limparConteudo() {
+        veuFundo?.alpha = 0.85f
         conteudo.removeAllViews()
         ultimoScrollReciclado = Int.MIN_VALUE
         gradesPendentes.clear()
@@ -3046,37 +3246,11 @@ class MainActivity : AppCompatActivity() {
 
         telaInicial = true
 
-        montarBannerWolf()
+        conteudo.addView(montarTilesInicio(), LinearLayout.LayoutParams(-1, -2))
+        // A vitrine agora é a própria arte de fundo
+        veuFundo?.alpha = 0f
 
-        fun secao(
-            titulo: String, icone: String,
-            fl: List<Filme>, sr: List<Serie>,
-            extrator: (String) -> List<String> = { categoriasDoItem(it) }
-        ) {
-            if (fl.isEmpty() && sr.isEmpty()) return
-            val cab = criarCabecalho(titulo, icone) { abrirSecao(titulo) }
-            conteudo.addView(cab, LinearLayout.LayoutParams(-1, -2))
-            montarFileira(
-                cardsInicio(titulo, icone, fl, sr, extrator),
-                cab, dp(if (compacto) 110 else 86), colunasInicio
-            )
-        }
-
-        secao("Filmes", "🔥", filmes, emptyList())
-        secao("Séries", "🎬", emptyList(), series)
-        secao("Anime", "🍥", emptyList(), animes)
-        secao("Doramas", "🌸", emptyList(), doramas)
-        secao("Novelas", "💕", emptyList(), novelas) { categoriasNovela(it) }
-        secao("Desenhos", "🧸", desenhos, desenhosSeries)
-        secao("Power Rangers", "🦸", rangers, rangersSeries)
-        secao("Heróis de Metal", "🤖", metais, metaisSeries)
-        secao("Super Sentai", "⚡", sentais, sentaisSeries)
-
-        try {
-            montarFileiraContinuar()
-        } catch (_: Throwable) {
-        }
-
+        btnAssistir = itensMenu.values.firstOrNull()
         if (ehTv) btnAssistir?.requestFocus()
     }
 
@@ -5376,7 +5550,6 @@ class MainActivity : AppCompatActivity() {
                 when (tecla) {
                     KeyEvent.KEYCODE_DPAD_LEFT -> {
                         if (col > 0) linha[col - 1].requestFocus()
-                        else itensMenu[menuAtual]?.requestFocus()
                     }
                     KeyEvent.KEYCODE_DPAD_RIGHT -> {
                         if (col < linha.lastIndex) linha[col + 1].requestFocus()
@@ -5397,6 +5570,8 @@ class MainActivity : AppCompatActivity() {
                         if (linhaIdx < linhasCards.lastIndex) {
                             val abaixo = linhasCards[linhaIdx + 1]
                             abaixo[minOf(col, abaixo.lastIndex)].requestFocus()
+                        } else {
+                            colunasNav.firstOrNull()?.requestFocus()
                         }
                     }
                 }
@@ -5404,10 +5579,6 @@ class MainActivity : AppCompatActivity() {
             }
 
             if (foco != null) {
-                if (tecla == KeyEvent.KEYCODE_DPAD_RIGHT && itensMenu.values.any { it === foco }) {
-                    focarConteudo()
-                    return true
-                }
                 if (tecla == KeyEvent.KEYCODE_DPAD_DOWN &&
                     (foco === btnAssistir || foco === btnInfoBanner || foco === campoPesquisaTopo || foco === campoBuscaCanais)
                 ) {
@@ -5462,12 +5633,6 @@ class MainActivity : AppCompatActivity() {
         // Voltou do player: atualiza o selo "VISTO" dos episódios na tela.
         atualizadoresVisto.toList().forEach {
             try { it() } catch (_: Throwable) {}
-        }
-        if (telaInicial && catalogoIniciado && filmes.isNotEmpty()) {
-            try {
-                montarFileiraContinuar()
-            } catch (_: Throwable) {
-            }
         }
     }
 
