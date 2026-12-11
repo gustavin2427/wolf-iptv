@@ -456,6 +456,285 @@
       ]
     },
     {
+      "titulo": "O Atirador",
+      "categoria": "Ação",
+      "capa": "http://lgfp.one/FXU5",
+      "temporadas": [
+        {
+          "numero": 1,
+          "episodios": [
+            {
+              "numero": 1,
+              "titulo": "Episódio 1",
+              "video": "http://rbpfs.xyz:80/series/ElaineOjutv/8z3GBu/20830.mp4"
+            },
+            {
+              "numero": 2,
+              "titulo": "Episódio 2",
+              "video": "http://rbpfs.xyz:80/series/ElaineOjutv/8z3GBu/20831.mp4"
+            },
+            {
+              "numero": 3,
+              "titulo": "Episódio 3",
+              "video": "http://rbpfs.xyz:80/series/ElaineOjutv/8z3GBu/20832.mp4"
+            },
+            {
+              "numero": 4,
+              "titulo": "Episódio 4",
+              "video": "http://rbpfs.xyz:80/series/ElaineOjutv/8z3GBu/20833.mp4"
+            },
+            {
+              "numero": 5,
+              "titulo": "Episódio 5",
+              "video": "http://rbpfs.xyz:80/series/ElaineOjutv/8z3GBu/20834.mp4"
+            },
+            {
+              "numero": 6,
+              "titulo": "Episódio 6",
+              "video": "http://rbpfs.xyz:80/series/ElaineOjutv/8z3GBu/20835.mp4"
+            },
+            {
+              "numero": 7,
+              "titulo": "Episódio 7",
+              "video": "http://rbpfs.xyz:80/series/ElaineOjutv/8z3GBu/20836.mp4"
+            },
+            {
+              "numero": 8,
+              "titulo": "Episódio 8",
+              "video": "http://rbpfs.xyz:80/series/ElaineOjutv/8z3GBu/20837.mp4"
+            },
+            {
+              "numero": 9,
+              "titulo": "Episódio 9",
+              "video": "http://rbpfs.xyz:80/series/ElaineOjutv/8z3GBu/20838.mp4"
+            },
+            {
+              "numero": 10,
+              "titulo": "Episódio 10",
+              "video": "http://rbpfs.xyz:80/series/ElaineOjutv/8z3GBu/20839.mp4"
+            }
+          ]
+        },
+        {
+          "numero": 2,
+          "episodios": [
+            {
+              "numero": 1,
+              "titulo": "Episódio 1",
+              "video": "http://rbpfs.xyz:80/series/ElaineOjutv/8z3GBu/20840.mp4"
+            },
+            {
+              "numero": 2,
+              "titulo": "Episódio 2",
+              "video": "http://rbpfs.xyz:80/series/ElaineOjutv/8z3GBu/20841.mp4"
+            },
+            {
+              "numero": 3,
+              "titulo": "Episódio 3",
+              "video": "http://rbpfs.xyz:80/series/ElaineOjutv/8z3GBu/20842.mp4"
+            },
+            {
+              "numero": 4,
+              "titulo": "Episódio 4",
+              "video": "http://rbpfs.xyz:80/series/ElaineOjutv/8z3GBu/20843.mp4"
+            },
+            {
+              "numero": 5,
+              "titulo": "Episódio 5",
+              "video": "http://rbpfs.xyz:80/series/ElaineOjutv/8z3GBu/20844.mp4"
+            },
+            {
+              "numero": 6,
+              "titulo": "Episódio 6",
+              "video": "http://rbpfs.xyz:80/series/ElaineOjutv/8z3GBu/20845.mp4"
+            },
+            {
+              "numero": 7,
+              "titulo": "Episódio 7",
+              "video": "http://rbpfs.xyz:80/series/ElaineOjutv/8z3GBu/20846.mp4"
+            },
+            {
+              "numero": 8,
+              "titulo": "Episódio 8",
+              "video": "http://rbpfs.xyz:80/series/ElaineOjutv/8z3GBu/20847.mp4"
+            }
+          ]
+        },
+        {
+          "numero": 3,
+          "episodios": [
+            {
+              "numero": 1,
+              "titulo": "Episódio 1",
+              "video": "http://rbpfs.xyz:80/series/ElaineOjutv/8z3GBu/20848.mp4"
+            },
+            {
+              "numero": 2,
+              "titulo": "Episódio 2",
+              "video": "http://rbpfs.xyz:80/series/ElaineOjutv/8z3GBu/20849.mp4"
+            },
+            {
+              "numero": 3,
+              "titulo": "Episódio 3",
+              "video": "http://rbpfs.xyz:80/series/ElaineOjutv/8z3GBu/20850.mp4"
+            },
+            {
+              "numero": 4,
+              "titulo": "Episódio 4",
+              "video": "http://rbpfs.xyz:80/series/ElaineOjutv/8z3GBu/20851.mp4"
+            },
+            {
+              "numero": 5,
+              "titulo": "Episódio 5",
+              "video": "http://rbpfs.xyz:80/series/ElaineOjutv/8z3GBu/20852.mp4"
+            },
+            {
+              "numero": 6,
+              "titulo": "Episódio 6",
+              "video": "http://rbpfs.xyz:80/series/ElaineOjutv/8z3GBu/20853.mp4"
+            },
+            {
+              "numero": 7,
+              "titulo": "Episódio 7",
+              "video": "http://rbpfs.xyz:80/series/ElaineOjutv/8z3GBu/20854.mp4"
+            },
+            {
+              "numero": 8,
+              "titulo": "Episódio 8",
+              "video": "http://rbpfs.xyz:80/series/ElaineOjutv/8z3GBu/20855.mp4"
+            },
+            {
+              "numero": 9,
+              "titulo": "Episódio 9",
+              "video": "http://rbpfs.xyz:80/series/ElaineOjutv/8z3GBu/20856.mp4"
+            },
+            {
+              "numero": 10,
+              "titulo": "Episódio 10",
+              "video": "http://rbpfs.xyz:80/series/ElaineOjutv/8z3GBu/20857.mp4"
+            },
+            {
+              "numero": 11,
+              "titulo": "Episódio 11",
+              "video": "http://rbpfs.xyz:80/series/ElaineOjutv/8z3GBu/20858.mp4"
+            },
+            {
+              "numero": 12,
+              "titulo": "Episódio 12",
+              "video": "http://rbpfs.xyz:80/series/ElaineOjutv/8z3GBu/20859.mp4"
+            },
+            {
+              "numero": 13,
+              "titulo": "Episódio 13",
+              "video": "http://rbpfs.xyz:80/series/ElaineOjutv/8z3GBu/20860.mp4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titulo": "Halo",
+      "categoria": "Ficção Científica",
+      "capa": "",
+      "temporadas": [
+        {
+          "numero": 1,
+          "episodios": [
+            {
+              "numero": 1,
+              "titulo": "Episódio 01",
+              "video": "http://rbpfs.xyz:80/series/wander4423/44234423wa/112469.mp4"
+            },
+            {
+              "numero": 2,
+              "titulo": "Episódio 02",
+              "video": "http://rbpfs.xyz:80/series/wander4423/44234423wa/113955.mp4"
+            },
+            {
+              "numero": 3,
+              "titulo": "Episódio 03",
+              "video": "http://rbpfs.xyz:80/series/wander4423/44234423wa/114550.mp4"
+            },
+            {
+              "numero": 4,
+              "titulo": "Episódio 04",
+              "video": "http://rbpfs.xyz:80/series/wander4423/44234423wa/114997.mp4"
+            },
+            {
+              "numero": 5,
+              "titulo": "Episódio 05",
+              "video": "http://rbpfs.xyz:80/series/wander4423/44234423wa/115764.mp4"
+            },
+            {
+              "numero": 6,
+              "titulo": "Episódio 06",
+              "video": "http://rbpfs.xyz:80/series/wander4423/44234423wa/116341.mp4"
+            },
+            {
+              "numero": 7,
+              "titulo": "Episódio 07",
+              "video": "http://rbpfs.xyz:80/series/wander4423/44234423wa/116342.mp4"
+            },
+            {
+              "numero": 8,
+              "titulo": "Episódio 08",
+              "video": "http://rbpfs.xyz:80/series/wander4423/44234423wa/117329.mp4"
+            },
+            {
+              "numero": 9,
+              "titulo": "Episódio 09",
+              "video": "http://rbpfs.xyz:80/series/wander4423/44234423wa/117330.mp4"
+            }
+          ]
+        },
+        {
+          "numero": 2,
+          "episodios": [
+            {
+              "numero": 1,
+              "titulo": "Episódio 01",
+              "video": "http://rbpfs.xyz:80/series/wander4423/44234423wa/192108.mp4"
+            },
+            {
+              "numero": 2,
+              "titulo": "Episódio 02",
+              "video": "http://rbpfs.xyz:80/series/wander4423/44234423wa/192109.mp4"
+            },
+            {
+              "numero": 3,
+              "titulo": "Episódio 03",
+              "video": "http://rbpfs.xyz:80/series/wander4423/44234423wa/198534.mp4"
+            },
+            {
+              "numero": 4,
+              "titulo": "Episódio 04",
+              "video": "http://rbpfs.xyz:80/series/wander4423/44234423wa/193494.mp4"
+            },
+            {
+              "numero": 5,
+              "titulo": "Episódio 05",
+              "video": "http://rbpfs.xyz:80/series/wander4423/44234423wa/194391.mp4"
+            },
+            {
+              "numero": 6,
+              "titulo": "Episódio 06",
+              "video": "http://rbpfs.xyz:80/series/wander4423/44234423wa/195929.mp4"
+            },
+            {
+              "numero": 7,
+              "titulo": "Episódio 07",
+              "video": "http://rbpfs.xyz:80/series/wander4423/44234423wa/196536.mp4"
+            },
+            {
+              "numero": 8,
+              "titulo": "Episódio 08",
+              "video": "http://rbpfs.xyz:80/series/wander4423/44234423wa/197581.mp4"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "titulo": "Alex Rider",
       "categoria": "Ação",
       "capa": "https://i.postimg.cc/B6tp89tJ/images-(71).jpg",
@@ -118378,108 +118657,6 @@
               "numero": 10,
               "titulo": "Episódio 10",
               "video": "http://rbpfs.xyz:80/series/wander4423/44234423wa/399894.mp4"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "titulo": "Halo",
-      "categoria": "Ficção Científica",
-      "capa": "",
-      "temporadas": [
-        {
-          "numero": 1,
-          "episodios": [
-            {
-              "numero": 1,
-              "titulo": "Episódio 01",
-              "video": "http://rbpfs.xyz:80/series/wander4423/44234423wa/112469.mp4"
-            },
-            {
-              "numero": 2,
-              "titulo": "Episódio 02",
-              "video": "http://rbpfs.xyz:80/series/wander4423/44234423wa/113955.mp4"
-            },
-            {
-              "numero": 3,
-              "titulo": "Episódio 03",
-              "video": "http://rbpfs.xyz:80/series/wander4423/44234423wa/114550.mp4"
-            },
-            {
-              "numero": 4,
-              "titulo": "Episódio 04",
-              "video": "http://rbpfs.xyz:80/series/wander4423/44234423wa/114997.mp4"
-            },
-            {
-              "numero": 5,
-              "titulo": "Episódio 05",
-              "video": "http://rbpfs.xyz:80/series/wander4423/44234423wa/115764.mp4"
-            },
-            {
-              "numero": 6,
-              "titulo": "Episódio 06",
-              "video": "http://rbpfs.xyz:80/series/wander4423/44234423wa/116341.mp4"
-            },
-            {
-              "numero": 7,
-              "titulo": "Episódio 07",
-              "video": "http://rbpfs.xyz:80/series/wander4423/44234423wa/116342.mp4"
-            },
-            {
-              "numero": 8,
-              "titulo": "Episódio 08",
-              "video": "http://rbpfs.xyz:80/series/wander4423/44234423wa/117329.mp4"
-            },
-            {
-              "numero": 9,
-              "titulo": "Episódio 09",
-              "video": "http://rbpfs.xyz:80/series/wander4423/44234423wa/117330.mp4"
-            }
-          ]
-        },
-        {
-          "numero": 2,
-          "episodios": [
-            {
-              "numero": 1,
-              "titulo": "Episódio 01",
-              "video": "http://rbpfs.xyz:80/series/wander4423/44234423wa/192108.mp4"
-            },
-            {
-              "numero": 2,
-              "titulo": "Episódio 02",
-              "video": "http://rbpfs.xyz:80/series/wander4423/44234423wa/192109.mp4"
-            },
-            {
-              "numero": 3,
-              "titulo": "Episódio 03",
-              "video": "http://rbpfs.xyz:80/series/wander4423/44234423wa/198534.mp4"
-            },
-            {
-              "numero": 4,
-              "titulo": "Episódio 04",
-              "video": "http://rbpfs.xyz:80/series/wander4423/44234423wa/193494.mp4"
-            },
-            {
-              "numero": 5,
-              "titulo": "Episódio 05",
-              "video": "http://rbpfs.xyz:80/series/wander4423/44234423wa/194391.mp4"
-            },
-            {
-              "numero": 6,
-              "titulo": "Episódio 06",
-              "video": "http://rbpfs.xyz:80/series/wander4423/44234423wa/195929.mp4"
-            },
-            {
-              "numero": 7,
-              "titulo": "Episódio 07",
-              "video": "http://rbpfs.xyz:80/series/wander4423/44234423wa/196536.mp4"
-            },
-            {
-              "numero": 8,
-              "titulo": "Episódio 08",
-              "video": "http://rbpfs.xyz:80/series/wander4423/44234423wa/197581.mp4"
             }
           ]
         }
